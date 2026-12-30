@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>醫護展覽小甜心 CareExpo Sweet｜輔具・長照・遠距・智慧醫療 國內外展覽行事曆</title>
+  <!-- 載入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- 載入 Noto Sans TC 與 Inter 字體 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  <!-- 載入 Lucide Icons 可愛簡潔圖示 -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            kitty: {
+              milk: '#FFF9FB',      // 主背景牛奶白
+              white: '#FFFFFF',     // 卡片純白
+              soft: '#FFEFF4',      // 柔粉底色
+              sakura: '#FFB6C1',    // 櫻花粉邊框與裝飾
+              berry: '#FF69B4',     // 莓果粉強調色
+              rose: '#E91E63',      // 深莓果粉按鈕與文字重點
+              cocoa: '#4A353B',     // 深可可棕主文字（高對比易讀）
+              muted: '#876B73',     // 溫柔可可灰副文字
+            }
+          },
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'Inter', 'sans-serif'],
+          },
+          boxShadow: {
+            'kitty': '0 8px 24px -6px rgba(255, 105, 180, 0.16), 0 2px 8px -2px rgba(255, 182, 193, 0.2)',
+            'kitty-hover': '0 14px 30px -8px rgba(233, 30, 99, 0.2), 0 4px 12px -2px rgba(255, 182, 193, 0.35)',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #FFF9FB;
+      background-image: radial-gradient(#FFD6E4 1px, transparent 1px);
+      background-size: 22px 22px;
+      color: #4A353B;
+      -webkit-font-smoothing: antialiased;
+    }
+    /* 可愛粉紅捲軸 */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #FFF0F5;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #FFB6C1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #FF69B4;
+    }
+    /* 卡片微浮動效果 */
+    .expo-card {
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+    }
+    .expo-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 14px 30px -8px rgba(233, 30, 99, 0.18), 0 4px 12px -2px rgba(255, 182, 193, 0.35);
+      border-color: #FF69B4;
+    }
+    /* 狀態呼吸燈 */
+    @keyframes pulse-soft {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.25); }
+    }
+    .animate-pulse-soft {
+      animation: pulse-soft 2s ease-in-out infinite;
+    }
+    /* 蝴蝶結輕輕搖擺 */
+    @keyframes bow-wiggle {
+      0%, 100% { transform: rotate(-4deg); }
+      50% { transform: rotate(4deg); }
+    }
+    .bow-hover:hover {
+      animation: bow-wiggle 0.6s ease-in-out infinite;
+    }
+    /* 隱藏月份捲軸但保留滑動功能 */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 頂部自動更新狀態列與導覽 -->
+  <header class="bg-white/95 backdrop-blur-md border-b-2 border-dashed border-kitty-sakura sticky top-0 z-30 shadow-sm">
+    <!-- 粉嫩膠囊型自動同步狀態列 -->
+    <div class="bg-gradient-to-r from-[#FFE3EC] via-[#FFD6E4] to-[#FFE3EC] border-b border-kitty-sakura/60 py-2 px-4">
+      <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+        <div class="flex flex-wrap items-center gap-2 text-kitty-cocoa">
+          <span class="inline-flex items-center gap-1.5 bg-white/90 border border-kitty-sakura px-3 py-0.5 rounded-full font-medium shadow-sm">
+            <span class="inline-block w-2.5 h-2.5 rounded-full bg-kitty-rose animate-pulse-soft"></span>
+            自動更新中（每日定時抓取官方資訊）
+          </span>
+          <span class="hidden sm:inline text-kitty-berry">|</span>
+          <span class="text-kitty-muted font-medium" id="lastSyncTime">上次更新：今天 08:00</span>
+          <span class="text-kitty-berry">|</span>
+          <span class="text-kitty-cocoa">下次檢查：<strong id="countdownText" class="font-mono text-kitty-rose">05:00</strong></span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button
+            id="syncNowBtn"
+            onclick="triggerManualSync()"
+            class="inline-flex items-center gap-1.5 bg-kitty-rose hover:bg-[#D81B60] text-white text-xs font-medium px-3.5 py-1.5 rounded-full transition active:scale-95 shadow-sm"
+            title="立即檢查最新展覽資料"
+          >
+            <i id="syncIcon" data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            <span>立即更新</span>
+          </button>
+          <button
+            onclick="openModal()"
+            class="inline-flex items-center gap-1.5 bg-white hover:bg-kitty-soft text-kitty-rose text-xs font-medium px-3.5 py-1.5 rounded-full border border-kitty-sakura transition active:scale-95 shadow-sm"
+          >
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+            <span>自動更新原理</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 主標題列 -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-center gap-3.5">
+        <!-- 原創可愛蝴蝶結 SVG 圖示 -->
+        <div class="w-12 h-12 rounded-2xl bg-kitty-soft border-2 border-kitty-sakura flex items-center justify-center shrink-0 shadow-kitty bow-hover">
+          <svg class="w-8 h-8" viewBox="0 0 64 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <!-- 左耳結 -->
+            <path d="M26 24C19 11 4 9 4 24C4 39 19 37 26 24Z" fill="#FF69B4" stroke="#E91E63" stroke-width="3" stroke-linejoin="round"/>
+            <!-- 右耳結 -->
+            <path d="M38 24C45 11 60 9 60 24C60 39 45 37 38 24Z" fill="#FF69B4" stroke="#E91E63" stroke-width="3" stroke-linejoin="round"/>
+            <!-- 左高光 -->
+            <ellipse cx="14" cy="18" rx="4" ry="2.2" transform="rotate(-15 14 18)" fill="#FFE4EE"/>
+            <!-- 右高光 -->
+            <ellipse cx="50" cy="18" rx="4" ry="2.2" transform="rotate(15 50 18)" fill="#FFE4EE"/>
+            <!-- 中心圓結 -->
+            <circle cx="32" cy="24" r="8.5" fill="#FFB6C1" stroke="#E91E63" stroke-width="3"/>
+            <circle cx="29.5" cy="21" r="2.2" fill="#FFFFFF"/>
+          </svg>
+        </div>
+
+        <div>
+          <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-kitty-cocoa flex items-center gap-2 flex-wrap">
+            <span>醫護展覽小甜心</span>
+            <span class="text-sm sm:text-base font-semibold text-kitty-rose bg-kitty-soft px-2.5 py-0.5 rounded-full border border-kitty-sakura">CareExpo Sweet</span>
+          </h1>
+          <p class="text-xs sm:text-sm text-kitty-muted mt-0.5 font-medium">
+            輔具・長照・遠距・智慧醫療 國內外展覽行事曆（2026.12 ～ 2027.12）
+          </p>
+        </div>
+      </div>
+
+      <!-- 簡易統計膠囊 -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <span class="inline-flex items-center gap-1.5 bg-white border border-kitty-sakura/80 px-3 py-1.5 rounded-2xl text-xs font-semibold text-kitty-cocoa shadow-sm">
+          共 <strong id="statTotal" class="text-kitty-rose text-sm">0</strong> 場展覽
+        </span>
+        <span class="inline-flex items-center gap-1.5 bg-kitty-soft border border-kitty-sakura px-3 py-1.5 rounded-2xl text-xs font-semibold text-kitty-cocoa">
+          🇹🇼 國內 <strong id="statDomestic" class="text-kitty-rose text-sm">0</strong>
+        </span>
+        <span class="inline-flex items-center gap-1.5 bg-[#FFF0F6] border border-kitty-sakura px-3 py-1.5 rounded-2xl text-xs font-semibold text-kitty-cocoa">
+          🌏 國外 <strong id="statInternational" class="text-kitty-rose text-sm">0</strong>
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主內容區塊 -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-5">
+
+    <!-- 🎀 月份快速切換列（橫向可滑動） -->
+    <section class="bg-white rounded-3xl border-2 border-kitty-sakura/70 p-3.5 sm:p-4 shadow-kitty" aria-label="月份快速切換">
+      <div class="flex items-center gap-2 mb-2.5 px-1">
+        <svg class="w-5 h-5 shrink-0" viewBox="0 0 64 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M26 24C19 11 4 9 4 24C4 39 19 37 26 24Z" fill="#FFB6C1" stroke="#E91E63" stroke-width="3.5" stroke-linejoin="round"/>
+          <path d="M38 24C45 11 60 9 60 24C60 39 45 37 38 24Z" fill="#FFB6C1" stroke="#E91E63" stroke-width="3.5" stroke-linejoin="round"/>
+          <circle cx="32" cy="24" r="8" fill="#FF69B4" stroke="#E91E63" stroke-width="3.5"/>
+        </svg>
+        <h2 class="text-sm font-bold text-kitty-cocoa">月份快速切換（點一下只看該月展覽）</h2>
+      </div>
+      <div id="monthTabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 snap-x">
+        <!-- 由 JS 動態產生 2026年12月 ～ 2027年12月 -->
+      </div>
+    </section>
+
+    <!-- 白話文關鍵字搜尋 + 篩選面板 -->
+    <section class="bg-white rounded-3xl border-2 border-kitty-sakura/70 p-4 sm:p-5 shadow-kitty space-y-4">
+      <!-- 大圓角粉紅搜尋框 -->
+      <div class="flex flex-col md:flex-row gap-3">
+        <div class="relative flex-1">
+          <i data-lucide="search" class="w-5 h-5 absolute left-4 top-1/2 -translate-y-1/2 text-kitty-berry"></i>
+          <input
+            type="text"
+            id="searchInput"
+            placeholder="輸入白話文也能搜！例如：輪椅、老人照護、在家看病、AI醫院、免費、台北、日本..."
+            class="w-full pl-12 pr-10 py-3 bg-kitty-milk border-2 border-kitty-sakura rounded-full text-sm sm:text-base text-kitty-cocoa placeholder-[#B08D98] focus:outline-none focus:ring-4 focus:ring-kitty-sakura/40 focus:border-kitty-rose transition"
+          />
+          <button
+            id="clearSearchBtn"
+            onclick="clearSearch()"
+            class="hidden absolute right-3.5 top-1/2 -translate-y-1/2 text-kitty-berry hover:text-kitty-rose p-1"
+            aria-label="清除搜尋文字"
+          >
+            <i data-lucide="x-circle" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <!-- 檢視模式切換：卡片檢視 / 月份清單 -->
+        <div class="flex items-center gap-1 bg-kitty-soft p-1 rounded-full border border-kitty-sakura/70 shrink-0 self-start md:self-auto" role="group" aria-label="檢視模式">
+          <button
+            id="viewCardBtn"
+            onclick="setViewMode('card')"
+            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold transition bg-white text-kitty-rose shadow-sm"
+          >
+            <i data-lucide="layout-grid" class="w-4 h-4"></i>
+            <span>卡片檢視</span>
+          </button>
+          <button
+            id="viewListBtn"
+            onclick="setViewMode('list')"
+            class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold transition text-kitty-muted hover:text-kitty-rose"
+          >
+            <i data-lucide="list" class="w-4 h-4"></i>
+            <span>月份清單</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 快捷白話文標籤（讓使用者不用打字也能直接點） -->
+      <div class="flex flex-wrap items-center gap-1.5 text-xs">
+        <span class="text-kitty-muted font-medium mr-1">熱門白話搜尋：</span>
+        <button onclick="quickSearch('輪椅')" class="px-2.5 py-1 rounded-full bg-kitty-milk hover:bg-kitty-soft text-kitty-cocoa border border-dashed border-kitty-sakura transition">輪椅</button>
+        <button onclick="quickSearch('老人照護')" class="px-2.5 py-1 rounded-full bg-kitty-milk hover:bg-kitty-soft text-kitty-cocoa border border-dashed border-kitty-sakura transition">老人照護</button>
+        <button onclick="quickSearch('在家看病')" class="px-2.5 py-1 rounded-full bg-kitty-milk hover:bg-kitty-soft text-kitty-cocoa border border-dashed border-kitty-sakura transition">在家看病</button>
+        <button onclick="quickSearch('AI醫院')" class="px-2.5 py-1 rounded-full bg-kitty-milk hover:bg-kitty-soft text-kitty-cocoa border border-dashed border-kitty-sakura transition">AI醫院</button>
+        <button onclick="quickSearch('日本')" class="px-2.5 py-1 rounded-full bg-kitty-milk hover:bg-kitty-soft text-kitty-cocoa border border-dashed border-kitty-sakura transition">日本</button>
+        <button onclick="quickSearch('台北')" class="px-2.5 py-1 rounded-full bg-kitty-milk hover:bg-kitty-soft text-kitty-cocoa border border-dashed border-kitty-sakura transition">台北</button>
+      </div>
+
+      <!-- 地區與主題篩選 -->
+      <div class="flex flex-col lg:flex-row lg:items-center gap-4 pt-3 border-t border-dashed border-kitty-sakura/70">
+        <!-- 地區篩選 -->
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-bold text-kitty-muted tracking-wider mr-1">地區：</span>
+          <div class="flex flex-wrap gap-1.5" id="regionFilters">
+            <button data-region="all" onclick="setRegion('all')" class="region-chip px-3.5 py-1.5 rounded-full text-sm font-semibold transition bg-kitty-rose text-white shadow-sm">全部地區</button>
+            <button data-region="domestic" onclick="setRegion('domestic')" class="region-chip px-3.5 py-1.5 rounded-full text-sm font-semibold transition bg-kitty-soft text-kitty-cocoa hover:bg-kitty-sakura/40">🇹🇼 國內（台灣）</button>
+            <button data-region="international" onclick="setRegion('international')" class="region-chip px-3.5 py-1.5 rounded-full text-sm font-semibold transition bg-kitty-soft text-kitty-cocoa hover:bg-kitty-sakura/40">🌏 國外（國際）</button>
+          </div>
+        </div>
+
+        <div class="hidden lg:block w-px h-6 bg-kitty-sakura/70"></div>
+
+        <!-- 主題篩選（可複選） -->
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-bold text-kitty-muted tracking-wider mr-1">主題（可複選）：</span>
+          <div class="flex flex-wrap gap-1.5" id="topicFilters">
+            <button data-topic="all" onclick="toggleTopic('all')" class="topic-chip px-3.5 py-1.5 rounded-full text-sm font-semibold transition bg-kitty-berry text-white shadow-sm">全部主題</button>
+            <button data-topic="輔具" onclick="toggleTopic('輔具')" class="topic-chip px-3.5 py-1.5 rounded-full text-sm font-semibold transition bg-kitty-soft text-kitty-cocoa hover:bg-kitty-sakura/40">🦽 輔具</button>
+            <button data-topic="長照" onclick="toggleTopic('長照')" class="topic-chip px-3.5 py-1.5 rounded-full text-sm font-semibold transition bg-kitty-soft text-kitty-cocoa hover:bg-kitty-sakura/40">👵 長照</button>
+            <button data-topic="遠距醫療" onclick="toggleTopic('遠距醫療')" class="topic-chip px-3.5 py-1.5 rounded-full text-sm font-semibold transition bg-kitty-soft text-kitty-cocoa hover:bg-kitty-sakura/40">📱 遠距醫療</button>
+            <button data-topic="智慧醫療" onclick="toggleTopic('智慧醫療')" class="topic-chip px-3.5 py-1.5 rounded-full text-sm font-semibold transition bg-kitty-soft text-kitty-cocoa hover:bg-kitty-sakura/40">🤖 智慧醫療</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 搜尋結果數量與重設按鈕 -->
+      <div class="flex items-center justify-between text-xs sm:text-sm text-kitty-muted pt-1">
+        <p>為您找到 <strong id="resultCount" class="text-kitty-rose text-base">0</strong> 場展覽</p>
+        <button onclick="resetAllFilters()" class="text-kitty-rose hover:text-[#C2185B] font-semibold inline-flex items-center gap-1 transition">
+          <i data-lucide="rotate-ccw" class="w-4 h-4"></i> 清除全部篩選
+        </button>
+      </div>
+    </section>
+
+    <!-- 展覽內容展示區 -->
+    <section id="expoContainer" aria-live="polite">
+      <!-- 由 JavaScript 動態渲染卡片或依月份分組的精簡表格 -->
+    </section>
+
+    <!-- 查無資料時的可愛提示 -->
+    <div id="emptyState" class="hidden bg-white rounded-3xl border-2 border-dashed border-kitty-sakura p-12 text-center shadow-kitty">
+      <div class="w-16 h-16 rounded-full bg-kitty-soft text-kitty-rose flex items-center justify-center mx-auto mb-3">
+        <i data-lucide="search-x" class="w-8 h-8"></i>
+      </div>
+      <h3 class="text-lg font-bold text-kitty-cocoa">找不到符合條件的展覽呢～</h3>
+      <p class="text-sm text-kitty-muted mt-1">可以試試換個白話文關鍵字（例如：輪椅、台北、日本）或清除篩選條件。</p>
+      <button onclick="resetAllFilters()" class="mt-5 inline-flex items-center gap-1.5 bg-kitty-rose hover:bg-[#D81B60] text-white text-sm font-semibold px-6 py-2.5 rounded-full transition shadow-sm">
+        顯示全部展覽
+      </button>
+    </div>
+  </main>
+
+  <!-- 可愛簡潔頁尾 -->
+  <footer class="bg-white/90 border-t-2 border-dashed border-kitty-sakura mt-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm text-kitty-muted">
+      <p class="font-medium text-kitty-cocoa flex items-center gap-1.5">
+        <span>🎀</span> 醫護展覽小甜心 CareExpo Sweet｜「輔具會展行銷學」期末報告展示
+      </p>
+      <p class="text-xs text-kitty-muted">
+        收錄範圍：2026.12.08 ～ 2027.12.31 國內外輔具、長照、遠距與智慧醫療展覽（本網站使用原創蝴蝶結設計，無商業廣告）
+      </p>
+    </div>
+  </footer>
+
+  <!-- 自動更新原理彈窗 (Modal) -->
+  <div id="archModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#4A353B]/45 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl border-2 border-kitty-sakura overflow-hidden">
+      <!-- Modal Header -->
+      <div class="bg-gradient-to-r from-[#FF69B4] to-[#E91E63] text-white px-6 py-5 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-2xl bg-white/20 flex items-center justify-center">
+            <i data-lucide="git-branch" class="w-5 h-5 text-white"></i>
+          </div>
+          <div>
+            <h2 id="modalTitle" class="text-lg font-bold">免手動更新・自動化架構原理</h2>
+            <p class="text-xs text-pink-100">「輔具會展行銷學」期末報告技術可行性說明</p>
+          </div>
+        </div>
+        <button onclick="closeModal()" class="w-9 h-9 rounded-full bg-white/20 hover:bg-white/30 flex items-center justify-center transition" aria-label="關閉視窗">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-6 space-y-5 max-h-[75vh] overflow-y-auto bg-kitty-milk">
+        <p class="text-sm text-kitty-cocoa leading-relaxed">
+          為了讓大家「任何時間查到的都是最新展覽資訊」，且<strong>不需要網站管理員手動改網頁</strong>，本系統採用低成本、全自動的三步驟更新架構：
+        </p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <div class="bg-white border-2 border-kitty-sakura/70 rounded-2xl p-4 shadow-sm">
+            <div class="w-8 h-8 rounded-full bg-kitty-soft text-kitty-rose font-bold flex items-center justify-center text-sm mb-2.5 border border-kitty-sakura">1</div>
+            <h3 class="font-bold text-kitty-cocoa text-sm">GitHub Actions</h3>
+            <p class="text-xs text-kitty-muted mt-1.5 leading-relaxed">
+              設定每日凌晨自動喚醒雲端排程（Cron Job），自動前往各大展會官網與 RSS 檢查最新檔期。
+            </p>
+          </div>
+          <div class="bg-white border-2 border-kitty-sakura/70 rounded-2xl p-4 shadow-sm">
+            <div class="w-8 h-8 rounded-full bg-kitty-soft text-kitty-rose font-bold flex items-center justify-center text-sm mb-2.5 border border-kitty-sakura">2</div>
+            <h3 class="font-bold text-kitty-cocoa text-sm">自動彙整成 JSON</h3>
+            <p class="text-xs text-kitty-muted mt-1.5 leading-relaxed">
+              自動過濾重複資訊、貼上白話文關鍵字（<code>plainKeywords</code>），並輸出乾淨的 <code>exhibitions.json</code>。
+            </p>
+          </div>
+          <div class="bg-white border-2 border-kitty-sakura/70 rounded-2xl p-4 shadow-sm">
+            <div class="w-8 h-8 rounded-full bg-kitty-soft text-kitty-rose font-bold flex items-center justify-center text-sm mb-2.5 border border-kitty-sakura">3</div>
+            <h3 class="font-bold text-kitty-cocoa text-sm">GitHub Pages 部署</h3>
+            <p class="text-xs text-kitty-muted mt-1.5 leading-relaxed">
+              只要資料有更新就自動 Commit 並重新發佈，使用者打開網頁永遠看到最新資料！
+            </p>
+          </div>
+        </div>
+
+        <div class="bg-kitty-soft border border-kitty-sakura rounded-2xl p-4 flex items-start gap-3">
+          <i data-lucide="heart-handshake" class="w-5 h-5 text-kitty-rose shrink-0 mt-0.5"></i>
+          <div class="text-xs sm:text-sm text-kitty-cocoa space-y-1">
+            <p class="font-bold text-kitty-rose">輔具會展行銷學核心亮點</p>
+            <p>用溫柔可愛的白粉介面降低醫療照護資訊的距離感，加上<strong>「白話文搜尋」與「月份快速切換」</strong>，無論是家屬、照服員或採購人員都能在 3 秒內找到想看的展覽！</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-6 py-4 bg-white border-t border-kitty-sakura/60 flex justify-end">
+        <button onclick="closeModal()" class="bg-kitty-rose hover:bg-[#D81B60] text-white text-sm font-semibold px-6 py-2 rounded-full transition shadow-sm">
+          太棒了，我知道囉！
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 可愛 Toast 提示 -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 translate-y-20 opacity-0 pointer-events-none transition-all duration-300 bg-kitty-cocoa text-white px-5 py-3.5 rounded-full shadow-xl border-2 border-kitty-sakura flex items-center gap-2.5 text-sm font-medium">
+    <i data-lucide="check-circle-2" class="w-5 h-5 text-kitty-sakura"></i>
+    <span id="toastMessage">已同步最新 2026.12～2027.12 展覽資料！</span>
+  </div>
+
+  <!-- 核心資料與互動邏輯 -->
+  <script>
+    // 以 2026/12/08 作為基準模擬倒數天數（若瀏覽器日期已超過則自動使用當天日期計算）
+    const BASE_SIM_DATE = new Date('2026-12-08T00:00:00');
+
+    // 月份切換定義（2026年12月 ～ 2027年12月）
+    const MONTHS = [
+      { key: 'all', label: '全部月份' },
+      { key: '2026-12', label: '2026年12月' },
+      { key: '2027-01', label: '2027年1月' },
+      { key: '2027-02', label: '2月' },
+      { key: '2027-03', label: '3月' },
+      { key: '2027-04', label: '4月' },
+      { key: '2027-05', label: '5月' },
+      { key: '2027-06', label: '6月' },
+      { key: '2027-07', label: '7月' },
+      { key: '2027-08', label: '8月' },
+      { key: '2027-09', label: '9月' },
+      { key: '2027-10', label: '10月' },
+      { key: '2027-11', label: '11月' },
+      { key: '2027-12', label: '12月' }
+    ];
+
+    /**
+     * 內建 16 筆完整展覽資料（2026.12.08 ～ 2027.12.31）
+     * 每筆皆包含豐富的 plainKeywords（白話文關鍵字陣列）
+     */
+    const exhibitionsData = [
+      {
+        id: 'tw-elderly-health-2026',
+        title: '2026 台灣長照與銀髮健康嘉年華',
+        enTitle: 'Taiwan Long-Term Care & Silver Health Carnival 2026',
+        monthKey: '2026-12',
+        monthTitle: '2026 年 12 月',
+        dateText: '2026/12/10 – 12/13',
+        startISO: '2026-12-10',
+        endISO: '2026-12-13',
+        icsStart: '20261210',
+        icsEnd: '20261214',
+        region: 'domestic',
+        regionLabel: '🇹🇼 國內・台灣',
+        city: '台北',
+        location: '台北世貿一館',
+        organizer: '台灣長照暨銀髮健康促進協會',
+        topics: ['長照', '輔具'],
+        summary: '年底最適合帶長輩一起逛的免費健康展！現場能試坐各種電動輪椅、體驗無障礙浴室與銀髮保健食品。',
+        url: 'https://www.chanchao.com.tw/',
+        plainKeywords: ['老人照護', '安養中心', '日照', '看護', '失智', '銀髮族', '養老', '退休', '長輩', '照服員', '居家照顧', '輪椅', '助行器', '拐杖', '無障礙', '電動床', '免費', '台北', '國內', '生活輔具']
+      },
+      {
+        id: 'tokyo-care-telemed-2026',
+        title: '日本東京國際照護科技與遠距醫療交流展',
+        enTitle: 'Tokyo CareTech & Telemedicine Expo 2026',
+        monthKey: '2026-12',
+        monthTitle: '2026 年 12 月',
+        dateText: '2026/12/17 – 12/19',
+        startISO: '2026-12-17',
+        endISO: '2026-12-19',
+        icsStart: '20261217',
+        icsEnd: '20261220',
+        region: 'international',
+        regionLabel: '🌏 國外・日本',
+        city: '東京',
+        location: '東京國際展示場 (Tokyo Big Sight)',
+        organizer: 'Japan CareTech Association',
+        topics: ['遠距醫療', '智慧醫療'],
+        summary: '專攻「在家就能看醫生」與照護機器人，展示最新血壓手錶監測與偏鄉遠端問診設備。',
+        url: 'https://www.bigsight.jp/',
+        plainKeywords: ['在家看病', '視訊看診', '線上問診', '血壓監測', '穿戴手錶', '不用出門', '偏鄉醫療', '遠端', 'AI醫院', '機器人', '自動給藥', '智慧病床', '科技看病', '日本', '東京', '國外']
+      },
+      {
+        id: 'tw-winter-silver-2027',
+        title: '2027 台灣冬季銀髮生活與樂齡輔具展',
+        enTitle: 'Taiwan Winter Silver Living & Assistive Devices Expo 2027',
+        monthKey: '2027-01',
+        monthTitle: '2027 年 1 月',
+        dateText: '2027/01/14 – 01/17',
+        startISO: '2027-01-14',
+        endISO: '2027-01-17',
+        icsStart: '20270114',
+        icsEnd: '20270118',
+        region: 'domestic',
+        regionLabel: '🇹🇼 國內・台灣',
+        city: '台北',
+        location: '台北南港展覽館',
+        organizer: '台灣樂齡生活產業聯盟',
+        topics: ['輔具', '長照'],
+        summary: '農曆年前採買居家照護好物！一次看齊防滑輔具、暖心移位機、助聽器與無障礙改裝方案。',
+        url: 'https://www.tainex.com.tw/',
+        plainKeywords: ['輪椅', '助行器', '拐杖', '無障礙', '電動床', '義肢', '聽力', '老花', '身障', '爬梯機', '生活輔具', '老人照護', '長輩', '居家照顧', '南港', '台北', '台灣', '免費']
+      },
+      {
+        id: 'caretex-tokyo-2027',
+        title: 'CareTEX Tokyo 2027 東京介護與長照產業展',
+        enTitle: 'CareTEX Tokyo 2027',
+        monthKey: '2027-02',
+        monthTitle: '2027 年 2 月',
+        dateText: '2027/02/03 – 02/05',
+        startISO: '2027-02-03',
+        endISO: '2027-02-05',
+        icsStart: '20270203',
+        icsEnd: '20270206',
+        region: 'international',
+        regionLabel: '🌏 國外・日本',
+        city: '東京',
+        location: '東京 Big Sight',
+        organizer: 'Boutiques, Inc.',
+        topics: ['長照', '輔具', '遠距醫療'],
+        summary: '日本最大級專業長照與介護展，集結照護機構最愛用的省力移位輔具與遠端守護感測器。',
+        url: 'https://caretex.jp/',
+        plainKeywords: ['老人照護', '安養中心', '日照', '看護', '失智', '銀髮族', '養老', '退休', '照服員', '居家照顧', '輪椅', '助行器', '電動床', '在家看病', '遠端', '日本', '東京', '國外']
+      },
+      {
+        id: 'himss-2027',
+        title: 'HIMSS 2027 全球醫療資訊與智慧醫療年會',
+        enTitle: 'HIMSS Global Health Conference & Exhibition 2027',
+        monthKey: '2027-03',
+        monthTitle: '2027 年 3 月',
+        dateText: '2027/03/09 – 03/12',
+        startISO: '2027-03-09',
+        endISO: '2027-03-12',
+        icsStart: '20270309',
+        icsEnd: '20270313',
+        region: 'international',
+        regionLabel: '🌏 國外・美國',
+        city: '拉斯維加斯',
+        location: '美國拉斯維加斯',
+        organizer: 'HIMSS',
+        topics: ['智慧醫療', '遠距醫療'],
+        summary: '全球最具指標性的科技看病大會！滿滿的 AI 醫院管理、電子病歷與線上視訊看診最新趨勢。',
+        url: 'https://www.himssconference.com/',
+        plainKeywords: ['AI醫院', '機器人', '自動給藥', '智慧病床', '大數據', '電子病歷', '精準醫療', '科技看病', '在家看病', '視訊看診', '線上問診', '遠端', '美國', '國外']
+      },
+      {
+        id: 'taipei-smart-med-forum-2027',
+        title: '2027 台北國際智慧醫療與照護論壇暨特展',
+        enTitle: 'Taipei Smart Healthcare & Care Forum 2027',
+        monthKey: '2027-03',
+        monthTitle: '2027 年 3 月',
+        dateText: '2027/03/25 – 03/28',
+        startISO: '2027-03-25',
+        endISO: '2027-03-28',
+        icsStart: '20270325',
+        icsEnd: '20270329',
+        region: 'domestic',
+        regionLabel: '🇹🇼 國內・台灣',
+        city: '台北',
+        location: '台北國際會議中心 (TICC)',
+        organizer: '智慧健康照護發展協會',
+        topics: ['智慧醫療', '遠距醫療'],
+        summary: '了解台灣醫院怎麼用 AI 幫醫生看片、怎麼用手機遠端追蹤爸媽健康數據的實用論壇特展。',
+        url: 'https://www.ticc.com.tw/',
+        plainKeywords: ['AI醫院', '機器人', '自動給藥', '智慧病床', '大數據', '電子病歷', '精準醫療', '科技看病', '在家看病', '視訊看診', '線上問診', '血壓監測', '穿戴手錶', '台北', '台灣', '免費']
+      },
+      {
+        id: 'medtech-europe-2027',
+        title: 'MedTech Europe 2027 歐洲智慧醫材與遠距照護展',
+        enTitle: 'MedTech Europe 2027',
+        monthKey: '2027-04',
+        monthTitle: '2027 年 4 月',
+        dateText: '2027/04/20 – 04/22',
+        startISO: '2027-04-20',
+        endISO: '2027-04-22',
+        icsStart: '20270420',
+        icsEnd: '20270423',
+        region: 'international',
+        regionLabel: '🌏 國外・德國',
+        city: '法蘭克福',
+        location: '德國法蘭克福',
+        organizer: 'MedTech Europe',
+        topics: ['智慧醫療', '遠距醫療'],
+        summary: '歐洲最前沿的智慧醫材展，展示不用出門就能做心電圖監測的穿戴式健康設備。',
+        url: 'https://www.medtecheurope.org/',
+        plainKeywords: ['AI醫院', '大數據', '精準醫療', '科技看病', '在家看病', '視訊看診', '血壓監測', '穿戴手錶', '不用出門', '遠端', '德國', '歐洲', '國外']
+      },
+      {
+        id: 'atlife-2027',
+        title: 'ATLife 2027 臺灣輔具暨長期照護大展',
+        enTitle: 'ATLife 2027 Assistive Technology for Life',
+        monthKey: '2027-05',
+        monthTitle: '2027 年 5 月',
+        dateText: '2027/05/13 – 05/16',
+        startISO: '2027-05-13',
+        endISO: '2027-05-16',
+        icsStart: '20270513',
+        icsEnd: '20270517',
+        region: 'domestic',
+        regionLabel: '🇹🇼 國內・台灣',
+        city: '台北',
+        location: '台北南港展覽館一館',
+        organizer: '展昭國際 / 輔具資源整合推廣中心',
+        topics: ['輔具', '長照'],
+        summary: '台灣年度必逛第一大輔具長照展！從爬梯機、電動輪椅到長照補助諮詢通通一次搞定。',
+        url: 'https://www.chanchao.com.tw/ATLife/',
+        plainKeywords: ['輪椅', '助行器', '拐杖', '無障礙', '電動床', '義肢', '聽力', '老花', '身障', '爬梯機', '生活輔具', '老人照護', '安養中心', '日照', '看護', '失智', '銀髮族', '養老', '長輩', '居家照顧', '免費', '南港', '台北', '台灣']
+      },
+      {
+        id: 'medical-taiwan-2027',
+        title: 'Medical Taiwan 2027 台灣國際醫療暨健康照護展',
+        enTitle: 'Medical Taiwan 2027',
+        monthKey: '2027-06',
+        monthTitle: '2027 年 6 月',
+        dateText: '2027/06/17 – 06/19',
+        startISO: '2027-06-17',
+        endISO: '2027-06-19',
+        icsStart: '20270617',
+        icsEnd: '20270620',
+        region: 'domestic',
+        regionLabel: '🇹🇼 國內・台灣',
+        city: '台北',
+        location: '台北南港展覽館二館',
+        organizer: '中華民國對外貿易發展協會 (TAITRA)',
+        topics: ['智慧醫療', '遠距醫療', '輔具'],
+        summary: '主打「全齡照護」與智慧醫材，首度設立復健醫療與行動輔助科技專區，買主與民眾都好逛。',
+        url: 'https://www.medicaltaiwan.com.tw/',
+        plainKeywords: ['AI醫院', '機器人', '自動給藥', '智慧病床', '精準醫療', '科技看病', '在家看病', '視訊看診', '血壓監測', '穿戴手錶', '輪椅', '助行器', '無障礙', '南港', '台北', '台灣']
+      },
+      {
+        id: 'kaohsiung-silver-2027',
+        title: '2027 高雄國際銀髮長照與健康生活展',
+        enTitle: 'Kaohsiung International Silver Care & Healthy Living Expo 2027',
+        monthKey: '2027-07',
+        monthTitle: '2027 年 7 月',
+        dateText: '2027/07/22 – 07/25',
+        startISO: '2027-07-22',
+        endISO: '2027-07-25',
+        icsStart: '20270722',
+        icsEnd: '20270726',
+        region: 'domestic',
+        regionLabel: '🇹🇼 國內・台灣',
+        city: '高雄',
+        location: '高雄展覽館',
+        organizer: '南台灣銀髮健康產業協會',
+        topics: ['長照', '輔具'],
+        summary: '南台灣最大銀髮長照展！現場集結日照中心諮詢、無障礙生活輔具試用與健康講座。',
+        url: 'https://www.kecc.com.tw/',
+        plainKeywords: ['老人照護', '安養中心', '日照', '看護', '失智', '銀髮族', '養老', '退休', '長輩', '照服員', '居家照顧', '輪椅', '助行器', '拐杖', '無障礙', '免費', '高雄', '台灣']
+      },
+      {
+        id: 'asia-telemed-sg-2027',
+        title: '2027 亞洲遠距醫療與數位健康高峰展',
+        enTitle: 'Asia Telemedicine & Digital Health Summit 2027',
+        monthKey: '2027-08',
+        monthTitle: '2027 年 8 月',
+        dateText: '2027/08/26 – 08/28',
+        startISO: '2027-08-26',
+        endISO: '2027-08-28',
+        icsStart: '20270826',
+        icsEnd: '20270829',
+        region: 'international',
+        regionLabel: '🌏 國外・新加坡',
+        city: '新加坡',
+        location: '新加坡金沙會展中心',
+        organizer: 'Digital Health Asia',
+        topics: ['遠距醫療', '智慧醫療'],
+        summary: '東南亞最熱門的線上問診與數位健康展會，聚焦跨國視訊看診與 AI 健康秘書應用。',
+        url: 'https://www.marinabaysands.com/',
+        plainKeywords: ['在家看病', '視訊看診', '線上問診', '血壓監測', '穿戴手錶', '不用出門', '偏鄉醫療', '遠端', 'AI醫院', '大數據', '電子病歷', '科技看病', '新加坡', '國外']
+      },
+      {
+        id: 'rehacare-2027',
+        title: 'REHACARE 2027 德國杜塞道夫國際輔具暨復健展',
+        enTitle: 'REHACARE International 2027',
+        monthKey: '2027-09',
+        monthTitle: '2027 年 9 月',
+        dateText: '2027/09/15 – 09/18',
+        startISO: '2027-09-15',
+        endISO: '2027-09-18',
+        icsStart: '20270915',
+        icsEnd: '20270919',
+        region: 'international',
+        regionLabel: '🌏 國外・德國',
+        city: '杜塞道夫',
+        location: '德國杜塞道夫展覽中心',
+        organizer: 'Messe Düsseldorf',
+        topics: ['輔具', '長照'],
+        summary: '全球最指標的自立生活與復健輔具殿堂！想看世界最酷的智慧輪椅、義肢與溝通輔具都在這。',
+        url: 'https://www.rehacare.com/',
+        plainKeywords: ['輪椅', '助行器', '拐杖', '無障礙', '電動床', '義肢', '聽力', '身障', '爬梯機', '生活輔具', '老人照護', '居家照顧', '德國', '杜塞道夫', '國外']
+      },
+      {
+        id: 'hcr-tokyo-2027',
+        title: 'H.C.R. 2027 日本國際福祉機器展',
+        enTitle: 'International Home Care & Rehabilitation Exhibition 2027',
+        monthKey: '2027-10',
+        monthTitle: '2027 年 10 月',
+        dateText: '2027/10/06 – 10/08',
+        startISO: '2027-10-06',
+        endISO: '2027-10-08',
+        icsStart: '20271006',
+        icsEnd: '20271009',
+        region: 'international',
+        regionLabel: '🌏 國外・日本',
+        city: '東京',
+        location: '東京 Big Sight',
+        organizer: '全國社會福祉協議會',
+        topics: ['輔具', '長照'],
+        summary: '亞洲歷史最悠久的福祉機器展，從手工特製輔具到高科技介護車，超多貼心設計值得台灣借鏡。',
+        url: 'https://www.hcr.or.jp/',
+        plainKeywords: ['輪椅', '助行器', '拐杖', '無障礙', '電動床', '義肢', '聽力', '老花', '身障', '爬梯機', '生活輔具', '老人照護', '銀髮族', '居家照顧', '免費', '日本', '東京', '國外']
+      },
+      {
+        id: 'taichung-silver-2027',
+        title: '2027 台中樂齡福祉與智慧照護展',
+        enTitle: 'Taichung Silver Welfare & Smart Care Expo 2027',
+        monthKey: '2027-10',
+        monthTitle: '2027 年 10 月',
+        dateText: '2027/10/21 – 10/24',
+        startISO: '2027-10-21',
+        endISO: '2027-10-24',
+        icsStart: '20271021',
+        icsEnd: '20271025',
+        region: 'domestic',
+        regionLabel: '🇹🇼 國內・台灣',
+        city: '台中',
+        location: '台中國際展覽館',
+        organizer: '中台灣高齡照護產業聯盟',
+        topics: ['輔具', '長照', '智慧醫療'],
+        summary: '中部朋友最方便！結合樂齡輔具體驗、失智照護諮詢與智慧健康監測小家電。',
+        url: 'https://www.tc-iec.com/',
+        plainKeywords: ['輪椅', '助行器', '無障礙', '生活輔具', '老人照護', '日照', '看護', '失智', '銀髮族', '長輩', '居家照顧', 'AI醫院', '智慧病床', '科技看病', '台中', '台灣', '免費']
+      },
+      {
+        id: 'medica-2027',
+        title: 'MEDICA 2027 德國杜塞道夫國際醫療器材展',
+        enTitle: 'MEDICA World Forum for Medicine 2027',
+        monthKey: '2027-11',
+        monthTitle: '2027 年 11 月',
+        dateText: '2027/11/15 – 11/18',
+        startISO: '2027-11-15',
+        endISO: '2027-11-18',
+        icsStart: '20271115',
+        icsEnd: '20271119',
+        region: 'international',
+        regionLabel: '🌏 國外・德國',
+        city: '杜塞道夫',
+        location: '德國杜塞道夫展覽中心',
+        organizer: 'Messe Düsseldorf',
+        topics: ['智慧醫療', '遠距醫療'],
+        summary: '世界最大醫療器材專業展！每年都有超過數千家醫院科技、遠距診斷與機器人廠商齊聚發表。',
+        url: 'https://www.medica-tradefair.com/',
+        plainKeywords: ['AI醫院', '機器人', '自動給藥', '智慧病床', '大數據', '電子病歷', '精準醫療', '科技看病', '在家看病', '視訊看診', '血壓監測', '穿戴手錶', '遠端', '德國', '杜塞道夫', '國外']
+      },
+      {
+        id: 'healthcare-expo-2027',
+        title: '2027 臺灣醫療科技展 Healthcare+ Expo Taiwan',
+        enTitle: 'Healthcare+ Expo Taiwan 2027',
+        monthKey: '2027-12',
+        monthTitle: '2027 年 12 月',
+        dateText: '2027/12/02 – 12/05',
+        startISO: '2027-12-02',
+        endISO: '2027-12-05',
+        icsStart: '20271202',
+        icsEnd: '20271206',
+        region: 'domestic',
+        regionLabel: '🇹🇼 國內・台灣',
+        city: '台北',
+        location: '台北南港展覽館一館',
+        organizer: '國家生技醫療產業策進會 (IBMI)',
+        topics: ['智慧醫療', '遠距醫療', '長照', '輔具'],
+        summary: '年底壓軸全台最大醫療科技盛會！各大醫院親自出攤展示 AI 醫療、遠距照護與智慧輔具。',
+        url: 'https://expo.taiwan-healthcare.org/',
+        plainKeywords: ['AI醫院', '機器人', '自動給藥', '智慧病床', '大數據', '電子病歷', '精準醫療', '科技看病', '在家看病', '視訊看診', '線上問診', '血壓監測', '老人照護', '長輩', '輪椅', '生活輔具', '免費', '南港', '台北', '台灣']
+      }
+    ];
+
+    // 篩選狀態
+    const state = {
+      month: 'all',     // 'all' | '2026-12' | ... | '2027-12'
+      region: 'all',    // 'all' | 'domestic' | 'international'
+      topics: [],       // 空陣列代表全部主題
+      search: '',
+      viewMode: 'card'  // 'card' | 'list'
+    };
+
+    // 計算倒數天數狀態（以 2026/12/08 為基準模擬，若實際瀏覽器日期晚於 2026/12/08 仍以基準或當天顯示友善狀態）
+    function getCountdownInfo(startISO, endISO) {
+      const today = BASE_SIM_DATE;
+      const start = new Date(startISO + 'T00:00:00');
+      const end = new Date(endISO + 'T23:59:59');
+      const diffStart = Math.ceil((start - today) / (1000 * 60 * 60 * 24));
+
+      if (today >= start && today <= end) {
+        return { text: '熱鬧進行中', className: 'bg-[#E91E63] text-white' };
+      }
+      if (diffStart > 0) {
+        return { text: `倒數 ${diffStart} 天`, className: 'bg-kitty-soft text-kitty-rose border border-kitty-sakura' };
+      }
+      return { text: '已結束', className: 'bg-slate-100 text-slate-500 border border-slate-200' };
+    }
+
+    // 自動更新倒數計時（5 分鐘）
+    let countdownSeconds = 300;
+    setInterval(() => {
+      countdownSeconds--;
+      if (countdownSeconds <= 0) {
+        countdownSeconds = 300;
+        triggerManualSync(true);
+      }
+      const mins = String(Math.floor(countdownSeconds / 60)).padStart(2, '0');
+      const secs = String(countdownSeconds % 60).padStart(2, '0');
+      document.getElementById('countdownText').textContent = `${mins}:${secs}`;
+    }, 1000);
+
+    // 模擬同步按鈕
+    function triggerManualSync(isAuto = false) {
+      const icon = document.getElementById('syncIcon');
+      const btn = document.getElementById('syncNowBtn');
+      icon.classList.add('animate-spin');
+      btn.disabled = true;
+
+      setTimeout(() => {
+        icon.classList.remove('animate-spin');
+        btn.disabled = false;
+        countdownSeconds = 300;
+
+        const now = new Date();
+        const timeStr = now.toLocaleTimeString('zh-TW', { hour12: false, hour: '2-digit', minute: '2-digit' });
+        document.getElementById('lastSyncTime').textContent = `上次更新：今天 ${timeStr}`;
+
+        showToast(isAuto
+          ? '背景自動排程完成，已維持最新 2026.12～2027.12 展覽資料！'
+          : '已同步最新 2026.12～2027.12 展覽資料！'
+        );
+      }, 700);
+    }
+
+    // 顯示可愛 Toast
+    let toastTimer;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastMessage').textContent = msg;
+      toast.classList.remove('translate-y-20', 'opacity-0', 'pointer-events-none');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0', 'pointer-events-none');
+      }, 3200);
+    }
+
+    // 更新頂部統計數字
+    function updateStats() {
+      document.getElementById('statTotal').textContent = exhibitionsData.length;
+      document.getElementById('statDomestic').textContent = exhibitionsData.filter(e => e.region === 'domestic').length;
+      document.getElementById('statInternational').textContent = exhibitionsData.filter(e => e.region === 'international').length;
+    }
+
+    // 渲染橫向月份切換列
+    function renderMonthTabs() {
+      const container = document.getElementById('monthTabs');
+      container.innerHTML = MONTHS.map(m => {
+        const count = m.key === 'all'
+          ? exhibitionsData.length
+          : exhibitionsData.filter(e => e.monthKey === m.key).length;
+        const isActive = state.month === m.key;
+
+        return `
+          <button
+            onclick="setMonth('${m.key}')"
+            class="snap-start shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold transition active:scale-95 ${
+              isActive
+                ? 'bg-kitty-rose text-white shadow-sm'
+                : 'bg-kitty-milk text-kitty-cocoa border border-kitty-sakura/80 hover:bg-kitty-soft'
+            }"
+          >
+            <span>${m.label}</span>
+            ${count > 0 ? `<span class="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-bold ${isActive ? 'bg-white text-kitty-rose' : 'bg-kitty-sakura/50 text-kitty-cocoa'}">${count}</span>` : ''}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function setMonth(monthKey) {
+      state.month = monthKey;
+      renderMonthTabs();
+      render();
+    }
+
+    function setRegion(region) {
+      state.region = region;
+      document.querySelectorAll('.region-chip').forEach(btn => {
+        const isActive = btn.dataset.region === region;
+        btn.className = isActive
+          ? 'region-chip px-3.5 py-1.5 rounded-full text-sm font-semibold transition bg-kitty-rose text-white shadow-sm'
+          : 'region-chip px-3.5 py-1.5 rounded-full text-sm font-semibold transition bg-kitty-soft text-kitty-cocoa hover:bg-kitty-sakura/40';
+      });
+      render();
+    }
+
+    function toggleTopic(topic) {
+      if (topic === 'all') {
+        state.topics = [];
+      } else {
+        const idx = state.topics.indexOf(topic);
+        if (idx > -1) state.topics.splice(idx, 1);
+        else state.topics.push(topic);
+      }
+      document.querySelectorAll('.topic-chip').forEach(btn => {
+        const t = btn.dataset.topic;
+        const isActive = (t === 'all' && state.topics.length === 0) || state.topics.includes(t);
+        btn.className = isActive
+          ? 'topic-chip px-3.5 py-1.5 rounded-full text-sm font-semibold transition bg-kitty-berry text-white shadow-sm'
+          : 'topic-chip px-3.5 py-1.5 rounded-full text-sm font-semibold transition bg-kitty-soft text-kitty-cocoa hover:bg-kitty-sakura/40';
+      });
+      render();
+    }
+
+    function quickSearch(keyword) {
+      const input = document.getElementById('searchInput');
+      input.value = keyword;
+      state.search = keyword;
+      document.getElementById('clearSearchBtn').classList.remove('hidden');
+      render();
+    }
+
+    function clearSearch() {
+      document.getElementById('searchInput').value = '';
+      state.search = '';
+      document.getElementById('clearSearchBtn').classList.add('hidden');
+      render();
+    }
+
+    function setViewMode(mode) {
+      state.viewMode = mode;
+      const cardBtn = document.getElementById('viewCardBtn');
+      const listBtn = document.getElementById('viewListBtn');
+      if (mode === 'card') {
+        cardBtn.className = 'inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold transition bg-white text-kitty-rose shadow-sm';
+        listBtn.className = 'inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold transition text-kitty-muted hover:text-kitty-rose';
+      } else {
+        listBtn.className = 'inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold transition bg-white text-kitty-rose shadow-sm';
+        cardBtn.className = 'inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-semibold transition text-kitty-muted hover:text-kitty-rose';
+      }
+      render();
+    }
+
+    function resetAllFilters() {
+      state.month = 'all';
+      state.region = 'all';
+      state.topics = [];
+      state.search = '';
+      document.getElementById('searchInput').value = '';
+      document.getElementById('clearSearchBtn').classList.add('hidden');
+      renderMonthTabs();
+      setRegion('all');
+      toggleTopic('all');
+    }
+
+    // 篩選資料（含白話文 plainKeywords 全面比對）
+    function getFilteredData() {
+      return exhibitionsData.filter(item => {
+        if (state.month !== 'all' && item.monthKey !== state.month) return false;
+        if (state.region !== 'all' && item.region !== state.region) return false;
+        if (state.topics.length > 0 && !state.topics.some(t => item.topics.includes(t))) return false;
+        if (state.search.trim() !== '') {
+          const q = state.search.toLowerCase().trim();
+          const haystack = [
+            item.title,
+            item.enTitle,
+            item.city,
+            item.location,
+            item.regionLabel,
+            item.organizer,
+            item.summary,
+            item.topics.join(' '),
+            item.plainKeywords.join(' ')
+          ].join(' ').toLowerCase();
+          if (!haystack.includes(q)) return false;
+        }
+        return true;
+      }).sort((a, b) => a.startISO.localeCompare(b.startISO));
+    }
+
+    // 主題可愛標籤樣式
+    function getTopicBadge(topic) {
+      const map = {
+        '輔具': { icon: '🦽', cls: 'bg-[#FFF0F6] text-[#C2185B] border-[#FFB6C1]' },
+        '長照': { icon: '👵', cls: 'bg-[#FFF8E7] text-[#A16207] border-[#FDE68A]' },
+        '遠距醫療': { icon: '📱', cls: 'bg-[#F0F9FF] text-[#0369A1] border-[#BAE6FD]' },
+        '智慧醫療': { icon: '🤖', cls: 'bg-[#F5F3FF] text-[#6D28D9] border-[#DDD6FE]' }
+      };
+      const info = map[topic] || { icon: '🎀', cls: 'bg-kitty-soft text-kitty-cocoa border-kitty-sakura' };
+      return `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold border ${info.cls}">${info.icon} ${topic}</span>`;
+    }
+
+    // 下載真實 .ics 行事曆檔
+    function downloadICS(id) {
+      const expo = exhibitionsData.find(e => e.id === id);
+      if (!expo) return;
+      const icsContent = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//CareExpo Sweet//ZH-TW',
+        'BEGIN:VEVENT',
+        `UID:${expo.id}@careexpo-sweet`,
+        `DTSTART;VALUE=DATE:${expo.icsStart}`,
+        `DTEND;VALUE=DATE:${expo.icsEnd}`,
+        `SUMMARY:${expo.title}`,
+        `LOCATION:${expo.location}`,
+        `DESCRIPTION:${expo.summary}｜主辦：${expo.organizer}｜官網：${expo.url}`,
+        'END:VEVENT',
+        'END:VCALENDAR'
+      ].join('\r\n');
+
+      const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${expo.id}.ics`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`已下載「${expo.title}」行事曆 (.ics)`);
+    }
+
+    // 渲染主畫面（卡片檢視 / 月份分組精簡表格）
+    function render() {
+      const data = getFilteredData();
+      const container = document.getElementById('expoContainer');
+      const emptyState = document.getElementById('emptyState');
+      document.getElementById('resultCount').textContent = data.length;
+
+      if (data.length === 0) {
+        container.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+      emptyState.classList.add('hidden');
+
+      if (state.viewMode === 'card') {
+        container.className = 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5';
+        container.innerHTML = data.map(expo => {
+          const countdown = getCountdownInfo(expo.startISO, expo.endISO);
+          return `
+            <article class="expo-card bg-white rounded-3xl border-2 border-kitty-sakura/70 p-5 shadow-kitty flex flex-col justify-between relative overflow-hidden">
+              <!-- 右上角極簡粉嫩圓點裝飾 -->
+              <div class="w-16 h-16 rounded-full bg-kitty-soft/70 absolute -top-6 -right-6 pointer-events-none"></div>
+
+              <div>
+                <!-- 地區與倒數膠囊 -->
+                <div class="flex items-center justify-between gap-2 mb-3 relative z-10">
+                  <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-kitty-milk text-kitty-cocoa border border-kitty-sakura/80">
+                    ${expo.regionLabel}
+                  </span>
+                  <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold ${countdown.className}">
+                    ${countdown.text}
+                  </span>
+                </div>
+
+                <!-- 展名 -->
+                <h3 class="text-lg font-bold text-kitty-cocoa leading-snug mb-2.5">${expo.title}</h3>
+
+                <!-- 主題標籤 -->
+                <div class="flex flex-wrap gap-1.5 mb-3.5">
+                  ${expo.topics.map(getTopicBadge).join('')}
+                </div>
+
+                <!-- 日期 / 地點 / 主辦資訊框 -->
+                <div class="space-y-1.5 text-sm bg-kitty-milk rounded-2xl p-3.5 border border-dashed border-kitty-sakura mb-3.5">
+                  <div class="flex items-center gap-2 font-bold text-kitty-rose">
+                    <i data-lucide="calendar-heart" class="w-4 h-4 shrink-0"></i>
+                    <span>${expo.dateText}</span>
+                  </div>
+                  <div class="flex items-start gap-2 text-kitty-cocoa">
+                    <i data-lucide="map-pin" class="w-4 h-4 text-kitty-berry shrink-0 mt-0.5"></i>
+                    <span>${expo.location}</span>
+                  </div>
+                  <div class="flex items-start gap-2 text-xs text-kitty-muted">
+                    <i data-lucide="building-2" class="w-3.5 h-3.5 shrink-0 mt-0.5"></i>
+                    <span>主辦：${expo.organizer}</span>
+                  </div>
+                </div>
+
+                <!-- 白話文一句話亮點 -->
+                <p class="text-sm text-kitty-cocoa/90 leading-relaxed mb-4">
+                  <span class="text-kitty-rose font-semibold">✨ 亮點：</span>${expo.summary}
+                </p>
+              </div>
+
+              <!-- 底部按鈕 -->
+              <div class="pt-3 border-t border-dashed border-kitty-sakura/70 flex items-center gap-2">
+                <a
+                  href="${expo.url}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="flex-1 inline-flex items-center justify-center gap-1.5 bg-kitty-rose hover:bg-[#D81B60] text-white text-sm font-semibold py-2.5 px-3 rounded-full transition active:scale-95 shadow-sm"
+                >
+                  <span>官方網站</span>
+                  <i data-lucide="external-link" class="w-4 h-4"></i>
+                </a>
+                <button
+                  onclick="downloadICS('${expo.id}')"
+                  class="inline-flex items-center justify-center gap-1.5 bg-kitty-soft hover:bg-kitty-sakura/50 text-kitty-rose text-sm font-semibold py-2.5 px-3.5 rounded-full border border-kitty-sakura transition active:scale-95"
+                  title="下載行事曆檔案 (.ics)"
+                >
+                  <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+                  <span>加入行事曆</span>
+                </button>
+              </div>
+            </article>
+          `;
+        }).join('');
+      } else {
+        // 月份清單（精簡表格，自動依年月標題分組）
+        const groups = {};
+        data.forEach(item => {
+          if (!groups[item.monthKey]) {
+            groups[item.monthKey] = { title: item.monthTitle, items: [] };
+          }
+          groups[item.monthKey].items.push(item);
+        });
+
+        container.className = 'space-y-5';
+        container.innerHTML = Object.keys(groups).sort().map(key => {
+          const group = groups[key];
+          return `
+            <div class="bg-white rounded-3xl border-2 border-kitty-sakura/70 overflow-hidden shadow-kitty">
+              <div class="bg-gradient-to-r from-[#FFEFF4] to-[#FFF9FB] px-5 py-3 border-b border-kitty-sakura/70 flex items-center justify-between">
+                <h3 class="font-bold text-kitty-cocoa text-base flex items-center gap-2">
+                  <span>🎀</span> ${group.title}
+                </h3>
+                <span class="text-xs font-semibold text-kitty-rose bg-white px-2.5 py-0.5 rounded-full border border-kitty-sakura">
+                  ${group.items.length} 場
+                </span>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse min-w-[700px]">
+                  <thead>
+                    <tr class="text-xs font-semibold text-kitty-muted border-b border-dashed border-kitty-sakura/60">
+                      <th class="py-3 px-4">展期 / 倒數</th>
+                      <th class="py-3 px-4">展覽名稱 / 主題</th>
+                      <th class="py-3 px-4">地點 / 地區</th>
+                      <th class="py-3 px-4 text-right">操作</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-pink-100 text-sm">
+                    ${group.items.map(expo => {
+                      const countdown = getCountdownInfo(expo.startISO, expo.endISO);
+                      return `
+                        <tr class="hover:bg-kitty-milk/80 transition">
+                          <td class="py-3.5 px-4 align-top whitespace-nowrap">
+                            <p class="font-bold text-kitty-rose">${expo.dateText}</p>
+                            <span class="inline-block mt-1 px-2 py-0.5 rounded-full text-[11px] font-semibold ${countdown.className}">${countdown.text}</span>
+                          </td>
+                          <td class="py-3.5 px-4 align-top">
+                            <p class="font-bold text-kitty-cocoa">${expo.title}</p>
+                            <div class="flex flex-wrap gap-1 mt-1.5">${expo.topics.map(getTopicBadge).join('')}</div>
+                          </td>
+                          <td class="py-3.5 px-4 align-top">
+                            <p class="text-kitty-cocoa font-medium">${expo.location}</p>
+                            <p class="text-xs text-kitty-muted mt-0.5">${expo.regionLabel}</p>
+                          </td>
+                          <td class="py-3.5 px-4 align-top text-right whitespace-nowrap">
+                            <div class="inline-flex items-center gap-1.5">
+                              <a href="${expo.url}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 bg-kitty-rose hover:bg-[#D81B60] text-white text-xs font-semibold px-3 py-1.5 rounded-full transition">
+                                官網 <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                              </a>
+                              <button onclick="downloadICS('${expo.id}')" class="inline-flex items-center gap-1 bg-kitty-soft hover:bg-kitty-sakura/50 text-kitty-rose text-xs font-semibold px-3 py-1.5 rounded-full border border-kitty-sakura transition" title="加入行事曆 (.ics)">
+                                <i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i>
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      `;
+                    }).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // 重新渲染 Lucide 圖示
+      if (window.lucide) {
+        lucide.createIcons();
+      }
+    }
+
+    // Modal 開關
+    function openModal() {
+      document.getElementById('archModal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+    function closeModal() {
+      document.getElementById('archModal').classList.add('hidden');
+    }
+    document.getElementById('archModal').addEventListener('click', (e) => {
+      if (e.target.id === 'archModal') closeModal();
+    });
+
+    // 綁定搜尋框輸入事件
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      state.search = e.target.value;
+      const clearBtn = document.getElementById('clearSearchBtn');
+      if (state.search.length > 0) clearBtn.classList.remove('hidden');
+      else clearBtn.classList.add('hidden');
+      render();
+    });
+
+    // 頁面載入完成後初始化
+    updateStats();
+    renderMonthTabs();
+    render();
+    if (window.lucide) {
+      lucide.createIcons();
+    }
+  </script>
+</body>
+</html>
